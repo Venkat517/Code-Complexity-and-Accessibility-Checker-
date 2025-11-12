@@ -1,0 +1,136 @@
+<div class="html-analysis-container">
+  <h2>HTML Accessibility Analysis</h2>
+  <p class="description">Paste your HTML code below to analyze its accessibility compliance with WCAG standards.</p>
+
+  <div class="input-section">
+    <textarea
+      [(ngModel)]="html"
+      placeholder="Paste your HTML code here..."
+      rows="15"
+      class="html-input"
+    ></textarea>
+
+    <button (click)="analyze()" [disabled]="isLoading" class="analyze-btn">
+      <span *ngIf="!isLoading">Analyze HTML</span>
+      <span *ngIf="isLoading">Analyzing...</span>
+    </button>
+  </div>
+
+  <div class="error-message" *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div class="results-section" *ngIf="result && !isLoading">
+    <div class="score-display">
+      <h3>Accessibility Score</h3>
+      <div class="score-circle" [style.color]="getScoreColor(result.score)">
+        <div class="score-number">{{ result.score }}</div>
+        <div class="score-label">/ 100</div>
+      </div>
+    </div>
+
+    <div class="wcag-compliance">
+      <h4>WCAG Compliance</h4>
+      <div class="compliance-levels">
+        <div class="compliance-item" [class.compliant]="result.wcagCompliance.levelA.compliant">
+          <span class="level-name">Level A</span>
+          <span class="level-status" [class.compliant]="result.wcagCompliance.levelA.compliant">
+            {{ result.wcagCompliance.levelA.compliant ? '✓ Compliant' : '✗ Non-Compliant' }}
+          </span>
+          <span class="level-issues" *ngIf="result.wcagCompliance.levelA.issues > 0">
+            {{ result.wcagCompliance.levelA.issues }} issue(s)
+          </span>
+        </div>
+
+        <div class="compliance-item" [class.compliant]="result.wcagCompliance.levelAA.compliant">
+          <span class="level-name">Level AA</span>
+          <span class="level-status" [class.compliant]="result.wcagCompliance.levelAA.compliant">
+            {{ result.wcagCompliance.levelAA.compliant ? '✓ Compliant' : '✗ Non-Compliant' }}
+          </span>
+          <span class="level-issues" *ngIf="result.wcagCompliance.levelAA.issues > 0">
+            {{ result.wcagCompliance.levelAA.issues }} issue(s)
+          </span>
+        </div>
+
+        <div class="compliance-item" [class.compliant]="result.wcagCompliance.levelAAA.compliant">
+          <span class="level-name">Level AAA</span>
+          <span class="level-status" [class.compliant]="result.wcagCompliance.levelAAA.compliant">
+            {{ result.wcagCompliance.levelAAA.compliant ? '✓ Compliant' : '✗ Non-Compliant' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="overall-compliance">
+        <strong>Overall Compliance: {{ result.wcagCompliance.overall }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-section">
+      <h4>Summary</h4>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-label">Total Checks:</span>
+          <span class="summary-value">{{ result.summary.total }}</span>
+        </div>
+        <div class="summary-item passed">
+          <span class="summary-label">Passed:</span>
+          <span class="summary-value">{{ result.summary.passed }}</span>
+        </div>
+        <div class="summary-item failed">
+          <span class="summary-label">Failed:</span>
+          <span class="summary-value">{{ result.summary.failed }}</span>
+        </div>
+        <div class="summary-item errors">
+          <span class="summary-label">Errors:</span>
+          <span class="summary-value">{{ result.summary.errors }}</span>
+        </div>
+        <div class="summary-item warnings">
+          <span class="summary-label">Warnings:</span>
+          <span class="summary-value">{{ result.summary.warnings }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="issues-section" *ngIf="result.issues.length > 0">
+      <h4>Issues Found</h4>
+      <div class="issues-list">
+        <div *ngFor="let issue of result.issues" class="issue-item" [style.border-left-color]="getIssueTypeColor(issue.type)">
+          <div class="issue-header">
+            <span class="issue-type" [style.color]="getIssueTypeColor(issue.type)">
+              {{ issue.type.toUpperCase() }}
+            </span>
+            <span class="issue-element">{{ issue.element }}</span>
+            <span class="issue-wcag">{{ issue.wcag }}</span>
+          </div>
+          <p class="issue-message">{{ issue.message }}</p>
+          <div class="issue-impact">Impact: <strong>{{ issue.impact }}</strong></div>
+          <details class="issue-details">
+            <summary>Element Info</summary>
+            <pre>{{ issue.elementInfo }}</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="recommendations-section">
+      <h4>Recommendations</h4>
+      <div class="recommendations-list">
+        <div 
+          *ngFor="let rec of result.recommendations" 
+          class="recommendation-item"
+          [style.border-left-color]="getPriorityColor(rec.priority)"
+        >
+          <div class="recommendation-header">
+            <span class="priority-badge" [style.background-color]="getPriorityColor(rec.priority)">
+              {{ rec.priority }}
+            </span>
+            <span class="recommendation-type">{{ rec.type }}</span>
+            <span class="recommendation-count" *ngIf="rec.count > 0">({{ rec.count }})</span>
+          </div>
+          <p class="recommendation-message">{{ rec.message }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

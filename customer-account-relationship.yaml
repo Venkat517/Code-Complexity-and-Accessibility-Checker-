@@ -1,0 +1,320 @@
+# Customer Account Relationship Schema
+# This YAML file defines the structure and relationships between customers and their accounts
+
+customerAccountRelationship:
+  schema:
+    version: "1.0.0"
+    description: "Customer Account Relationship Management Schema"
+    lastUpdated: "2024-11-07"
+
+  # Customer Entity
+  customer:
+    id:
+      type: string
+      required: true
+      format: uuid
+      description: "Unique identifier for the customer"
+      example: "550e8400-e29b-41d4-a716-446655440000"
+    
+    personalInfo:
+      firstName:
+        type: string
+        required: true
+        minLength: 1
+        maxLength: 50
+        description: "Customer's first name"
+      
+      lastName:
+        type: string
+        required: true
+        minLength: 1
+        maxLength: 50
+        description: "Customer's last name"
+      
+      email:
+        type: string
+        required: true
+        format: email
+        description: "Customer's email address"
+        unique: true
+      
+      phone:
+        type: string
+        required: false
+        pattern: "^\\+?[1-9]\\d{1,14}$"
+        description: "Customer's phone number in E.164 format"
+      
+      dateOfBirth:
+        type: string
+        format: date
+        required: false
+        description: "Customer's date of birth"
+    
+    contactInfo:
+      address:
+        street:
+          type: string
+          required: false
+          description: "Street address"
+        
+        city:
+          type: string
+          required: false
+          description: "City"
+        
+        state:
+          type: string
+          required: false
+          description: "State or province"
+        
+        zipCode:
+          type: string
+          required: false
+          description: "ZIP or postal code"
+        
+        country:
+          type: string
+          required: false
+          description: "Country code (ISO 3166-1 alpha-2)"
+    
+    status:
+      type: string
+      enum: [active, inactive, suspended, pending]
+      default: "pending"
+      description: "Customer account status"
+    
+    metadata:
+      createdAt:
+        type: string
+        format: date-time
+        description: "Customer record creation timestamp"
+      
+      updatedAt:
+        type: string
+        format: date-time
+        description: "Customer record last update timestamp"
+      
+      createdBy:
+        type: string
+        description: "User or system that created the customer record"
+      
+      tags:
+        type: array
+        items:
+          type: string
+        description: "Tags for categorizing customers"
+
+  # Account Entity
+  account:
+    id:
+      type: string
+      required: true
+      format: uuid
+      description: "Unique identifier for the account"
+      example: "660e8400-e29b-41d4-a716-446655440001"
+    
+    customerId:
+      type: string
+      required: true
+      format: uuid
+      description: "Reference to the customer who owns this account"
+      foreignKey: "customer.id"
+    
+    accountType:
+      type: string
+      enum: [checking, savings, credit, investment, loan, mortgage]
+      required: true
+      description: "Type of account"
+    
+    accountNumber:
+      type: string
+      required: true
+      unique: true
+      pattern: "^[A-Z0-9]{8,20}$"
+      description: "Account number identifier"
+    
+    accountName:
+      type: string
+      required: true
+      minLength: 1
+      maxLength: 100
+      description: "Display name for the account"
+    
+    balance:
+      type: number
+      format: decimal
+      required: true
+      default: 0.00
+      description: "Current account balance"
+      minimum: 0
+      currency: "USD"
+    
+    currency:
+      type: string
+      required: true
+      default: "USD"
+      pattern: "^[A-Z]{3}$"
+      description: "Account currency code (ISO 4217)"
+    
+    status:
+      type: string
+      enum: [active, inactive, frozen, closed, pending]
+      default: "pending"
+      description: "Account status"
+    
+    interestRate:
+      type: number
+      format: decimal
+      required: false
+      minimum: 0
+      maximum: 100
+      description: "Annual interest rate percentage"
+    
+    overdraftLimit:
+      type: number
+      format: decimal
+      required: false
+      default: 0.00
+      description: "Overdraft limit for the account"
+    
+    openingDate:
+      type: string
+      format: date
+      required: true
+      description: "Account opening date"
+    
+    closingDate:
+      type: string
+      format: date
+      required: false
+      description: "Account closing date (if applicable)"
+    
+    metadata:
+      createdAt:
+        type: string
+        format: date-time
+        description: "Account creation timestamp"
+      
+      updatedAt:
+        type: string
+        format: date-time
+        description: "Account last update timestamp"
+      
+      createdBy:
+        type: string
+        description: "User or system that created the account"
+      
+      lastTransactionDate:
+        type: string
+        format: date-time
+        description: "Date of last transaction"
+
+  # Relationship Mapping
+  relationships:
+    oneToMany:
+      description: "One customer can have multiple accounts"
+      customer:
+        entity: "customer"
+        key: "id"
+      accounts:
+        entity: "account"
+        key: "customerId"
+        cascade: true
+    
+    accountOwnership:
+      type: "ownership"
+      cardinality: "one-to-many"
+      description: "Customer owns one or more accounts"
+      rules:
+        - "A customer must have at least one account"
+        - "An account belongs to exactly one customer"
+        - "Deleting a customer cascades to their accounts"
+    
+    accountAccess:
+      type: "access"
+      description: "Additional users who have access to an account"
+      entities:
+        - accountId: string
+        - userId: string
+        - accessLevel: [view, transact, manage]
+        - grantedAt: date-time
+        - grantedBy: string
+
+  # Business Rules
+  businessRules:
+    accountCreation:
+      - "Customer must be in 'active' status to open new accounts"
+      - "Account number must be unique across all accounts"
+      - "Minimum opening balance may be required based on account type"
+    
+    accountManagement:
+      - "Only active accounts can process transactions"
+      - "Frozen accounts cannot process any transactions"
+      - "Closed accounts cannot be reactivated"
+    
+    balanceManagement:
+      - "Balance cannot go below overdraft limit (if set)"
+      - "Negative balances are only allowed for credit accounts"
+      - "Interest is calculated daily for applicable account types"
+    
+    customerManagement:
+      - "Customer status affects all associated accounts"
+      - "Suspending a customer freezes all their accounts"
+      - "Customer cannot be deleted if they have active accounts"
+
+  # Validation Rules
+  validation:
+    customer:
+      - "Email must be unique across all customers"
+      - "Phone number must be in valid format if provided"
+      - "Date of birth must be in the past"
+    
+    account:
+      - "Account number must be unique"
+      - "Account type must be valid enum value"
+      - "Balance cannot be negative for non-credit accounts"
+      - "Currency must be valid ISO 4217 code"
+      - "Opening date must be in the past or today"
+
+  # Example Data
+  examples:
+    customer:
+      id: "550e8400-e29b-41d4-a716-446655440000"
+      personalInfo:
+        firstName: "John"
+        lastName: "Doe"
+        email: "john.doe@example.com"
+        phone: "+1234567890"
+        dateOfBirth: "1985-05-15"
+      contactInfo:
+        address:
+          street: "123 Main Street"
+          city: "New York"
+          state: "NY"
+          zipCode: "10001"
+          country: "US"
+      status: "active"
+      metadata:
+        createdAt: "2024-01-15T10:30:00Z"
+        updatedAt: "2024-11-07T14:20:00Z"
+        createdBy: "system"
+        tags: ["premium", "verified"]
+    
+    account:
+      id: "660e8400-e29b-41d4-a716-446655440001"
+      customerId: "550e8400-e29b-41d4-a716-446655440000"
+      accountType: "checking"
+      accountNumber: "CHK12345678"
+      accountName: "John Doe - Checking Account"
+      balance: 5250.75
+      currency: "USD"
+      status: "active"
+      interestRate: 0.5
+      overdraftLimit: 500.00
+      openingDate: "2024-01-15"
+      metadata:
+        createdAt: "2024-01-15T10:35:00Z"
+        updatedAt: "2024-11-07T09:15:00Z"
+        createdBy: "system"
+        lastTransactionDate: "2024-11-07T09:15:00Z"
+

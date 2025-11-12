@@ -1,0 +1,28 @@
+<div class="app-container">
+  <header class="app-header">
+    <h1>Code & Accessibility Analyzer</h1>
+    <p class="subtitle">Enterprise-grade code complexity analysis and HTML accessibility compliance</p>
+  </header>
+
+  <nav class="tab-navigation">
+    <button 
+      class="tab-button" 
+      [class.active]="activeTab === 'code'"
+      (click)="setActiveTab('code')"
+    >
+      Code Complexity Analysis
+    </button>
+    <button 
+      class="tab-button" 
+      [class.active]="activeTab === 'html'"
+      (click)="setActiveTab('html')"
+    >
+      HTML Accessibility Analysis
+    </button>
+  </nav>
+
+  <main class="app-main">
+    <app-code-analysis *ngIf="activeTab === 'code'"></app-code-analysis>
+    <app-html-analysis *ngIf="activeTab === 'html'"></app-html-analysis>
+  </main>
+  </div>

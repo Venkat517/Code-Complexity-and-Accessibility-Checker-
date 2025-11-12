@@ -1,0 +1,101 @@
+═══════════════════════════════════════════════════════════════
+   🔑 HOW TO ADD YOUR OPENAI API KEY - STEP BY STEP
+═══════════════════════════════════════════════════════════════
+
+📍 WHERE TO PUT IT:
+   Create a file named:  backend/.env
+
+📁 FILE STRUCTURE:
+   AI/
+   ├── backend/
+   │   ├── .env          ← CREATE THIS FILE HERE
+   │   ├── server.js
+   │   ├── package.json
+   │   └── services/
+   └── frontend/
+
+═══════════════════════════════════════════════════════════════
+
+📝 STEP 1: Get Your API Key
+   → Go to: https://platform.openai.com/api-keys
+   → Sign in / Create account
+   → Click "Create new secret key"
+   → Copy the key (starts with sk-)
+
+═══════════════════════════════════════════════════════════════
+
+📝 STEP 2: Create .env File
+
+   Option A: Using Terminal (Recommended)
+   ───────────────────────────────────────
+   cd backend
+   nano .env
+   
+   Then paste this (replace with your actual key):
+   ───────────────────────────────────────────────
+   OPENAI_API_KEY=sk-your-actual-api-key-here
+   OPENAI_MODEL=gpt-4o-mini
+   PORT=3000
+   ───────────────────────────────────────────────
+   
+   Press Ctrl+X, then Y, then Enter to save
+
+   Option B: Using a Text Editor
+   ─────────────────────────────
+   1. Open the backend folder in your file explorer
+   2. Create a new file named: .env
+   3. Paste this content (replace with your actual key):
+   
+   OPENAI_API_KEY=sk-your-actual-api-key-here
+   OPENAI_MODEL=gpt-4o-mini
+   PORT=3000
+   
+   4. Save the file
+
+═══════════════════════════════════════════════════════════════
+
+✅ STEP 3: Verify the File
+
+   Your .env file should look like this:
+   ──────────────────────────────────────
+   OPENAI_API_KEY=sk-proj-abc123xyz789...
+   OPENAI_MODEL=gpt-4o-mini
+   PORT=3000
+   ──────────────────────────────────────
+
+   ⚠️  IMPORTANT:
+   - No spaces around the = sign
+   - No quotes around the API key
+   - Make sure the file is named exactly: .env
+   - The file should be in the backend/ folder
+
+═══════════════════════════════════════════════════════════════
+
+🚀 STEP 4: Restart the Server
+
+   Stop the server (Ctrl+C) and restart:
+   cd backend
+   npm start
+
+═══════════════════════════════════════════════════════════════
+
+✨ STEP 5: Test It
+
+   1. Go to http://localhost:4200
+   2. Paste some code and analyze it
+   3. Look at "Recommended Code" section
+   4. If you see "OpenAI GPT" badge → It's working! ✅
+   5. If you see "Analysis-based recommendations" → Check your API key
+
+═══════════════════════════════════════════════════════════════
+
+💡 TIPS:
+   - The .env file is already in .gitignore (safe to commit)
+   - Never share your API key publicly
+   - App works without API key (with limited features)
+   - Check server console for error messages
+
+═══════════════════════════════════════════════════════════════
+
+
+

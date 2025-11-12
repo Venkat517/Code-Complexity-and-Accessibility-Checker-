@@ -1,0 +1,158 @@
+<div class="code-analysis-container">
+  <h2>Code Complexity Analysis</h2>
+  <p class="description">Paste your code below to analyze its complexity, scalability, performance, and maintainability.</p>
+
+  <div class="input-section">
+    <div class="language-selector">
+      <label for="language">Language:</label>
+      <select id="language" [(ngModel)]="language">
+        <option *ngFor="let lang of languages" [value]="lang">{{ lang }}</option>
+      </select>
+    </div>
+
+    <textarea
+      [(ngModel)]="code"
+      placeholder="Paste your code here..."
+      rows="15"
+      class="code-input"
+    ></textarea>
+
+    <button (click)="analyze()" [disabled]="isLoading" class="analyze-btn">
+      <span *ngIf="!isLoading">Analyze Code</span>
+      <span *ngIf="isLoading">Analyzing...</span>
+    </button>
+  </div>
+
+  <div class="error-message" *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div class="results-section" *ngIf="result && !isLoading">
+    <h3>Analysis Results</h3>
+
+    <div class="scores-grid">
+      <div class="score-card overall">
+        <div class="score-label">Overall Score</div>
+        <div class="score-value">
+          <span class="score-number" [style.color]="getScoreColor(result.scores.overall)">{{ result.scores.overall }}</span>
+          <span class="score-max">/100</span>
+        </div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-label">Scalability</div>
+        <div class="score-value">
+          <span class="score-number" [style.color]="getScoreColor(result.scores.scalability)">{{ result.scores.scalability }}</span>
+          <span class="score-max">/100</span>
+        </div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-label">Performance</div>
+        <div class="score-value">
+          <span class="score-number" [style.color]="getScoreColor(result.scores.performance)">{{ result.scores.performance }}</span>
+          <span class="score-max">/100</span>
+        </div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-label">Maintainability</div>
+        <div class="score-value">
+          <span class="score-number" [style.color]="getScoreColor(result.scores.maintainability)">{{ result.scores.maintainability }}</span>
+          <span class="score-max">/100</span>
+        </div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-label">Readability</div>
+        <div class="score-value">
+          <span class="score-number" [style.color]="getScoreColor(result.scores.readability)">{{ result.scores.readability }}</span>
+          <span class="score-max">/100</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-section">
+      <h4>Metrics</h4>
+      <div class="metrics-grid">
+        <div class="metric-item">
+          <span class="metric-label">Lines of Code:</span>
+          <span class="metric-value">{{ result.metrics.linesOfCode }}</span>
+        </div>
+        <div class="metric-item" *ngIf="result.metrics.cyclomaticComplexity !== undefined">
+          <span class="metric-label">Cyclomatic Complexity:</span>
+          <span class="metric-value">{{ result.metrics.cyclomaticComplexity }}</span>
+        </div>
+        <div class="metric-item" *ngIf="result.metrics.maintainabilityIndex !== undefined">
+          <span class="metric-label">Maintainability Index:</span>
+          <span class="metric-value">{{ result.metrics.maintainabilityIndex | number:'1.2-2' }}</span>
+        </div>
+        <div class="metric-item" *ngIf="result.metrics.functionCount !== undefined">
+          <span class="metric-label">Functions:</span>
+          <span class="metric-value">{{ result.metrics.functionCount }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="recommendations-section">
+      <h4>Recommendations</h4>
+      <div class="recommendations-list">
+        <div
+          *ngFor="let rec of result.recommendations"
+          class="recommendation-item"
+          [style.border-left-color]="getSeverityColor(rec.severity)"
+        >
+          <div class="recommendation-header">
+            <span class="severity-badge" [style.background-color]="getSeverityColor(rec.severity)">
+              {{ rec.severity }}
+            </span>
+            <span class="recommendation-type">{{ rec.type }}</span>
+          </div>
+          <p class="recommendation-message">{{ rec.message }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="recommended-code-section" *ngIf="result">
+      <div class="section-header">
+        <h4>Recommended Code</h4>
+        <div class="section-badge" *ngIf="recommendationResult">
+          <span class="badge-text">{{ recommendationResult.generatedBy }}</span>
+        </div>
+      </div>
+
+      <div class="loading-recommendations" *ngIf="isLoadingRecommendations">
+        <div class="spinner"></div>
+        <p>Generating improved code recommendations...</p>
+      </div>
+
+      <div class="recommended-code-content" *ngIf="recommendationResult && !isLoadingRecommendations">
+        <div class="explanation-box" *ngIf="recommendationResult.explanation">
+          <p>{{ recommendationResult.explanation }}</p>
+        </div>
+
+        <div class="improvements-list" *ngIf="recommendationResult.improvements && recommendationResult.improvements.length > 0">
+          <h5>Key Improvements:</h5>
+          <ul>
+            <li *ngFor="let improvement of recommendationResult.improvements">{{ improvement }}</li>
+          </ul>
+        </div>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-label">Improved Code</span>
+            <button class="copy-btn" (click)="copyToClipboard(recommendationResult.recommendedCode)" title="Copy to clipboard">
+              <span>📋</span> Copy
+            </button>
+          </div>
+          <pre class="recommended-code"><code>{{ recommendationResult.recommendedCode }}</code></pre>
+        </div>
+
+        <div class="note-box" *ngIf="recommendationResult.note">
+          <p><strong>Note:</strong> {{ recommendationResult.note }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
